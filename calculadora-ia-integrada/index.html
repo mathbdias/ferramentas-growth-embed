@@ -401,6 +401,17 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
     form.scrollIntoView({ block: 'start' });
     $('consultas').focus();
   });
+
+  // Em iframe, informa a altura do conteúdo à página-mãe (que ajusta o iframe).
+  if (window.parent !== window && 'ResizeObserver' in window) {
+    var ultima = 0;
+    new ResizeObserver(function () {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      if (h === ultima) return;
+      ultima = h;
+      try { window.parent.postMessage({ source: 'ferramentas_growth', type: 'resize', ferramenta: FERRAMENTA, height: h }, '*'); } catch (e) { /* ignora */ }
+    }).observe(document.body);
+  }
 })();
 </script>
 </body>
