@@ -414,6 +414,31 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
     extra.onclick = function () { track('cta_click', { produto: 'amelia', posicao: 'oportunidade_adicional', cenario: r.cenario }); };
   }
 
+  // Só aceita dígitos, ponto e vírgula (consultas: só dígitos e ponto). Vale para digitar e colar,
+  // preservando a posição do cursor; "R$ 1.250,50" colado vira "1.250,50".
+  var FILTROS = { consultas: /[^\d.]/g };
+  var FILTRO_PADRAO = /[^\d.,]/g;
+  var MAX_CARACTERES = 12;
+  CAMPOS.forEach(function (c) {
+    var el = $(c);
+    var re = FILTROS[c] || FILTRO_PADRAO;
+    el.addEventListener('input', function () {
+      var v = el.value;
+      var nv = v.replace(re, '').slice(0, MAX_CARACTERES);
+      if (nv !== v) {
+        var pos = el.selectionStart == null ? v.length : el.selectionStart;
+        var antes = v.slice(0, pos).replace(re, '').length;
+        el.value = nv;
+        var novo = Math.min(antes, nv.length);
+        try { el.setSelectionRange(novo, novo); } catch (e) { /* ignora */ }
+      }
+      if (el.getAttribute('aria-invalid') === 'true') {
+        el.setAttribute('aria-invalid', 'false');
+        form.querySelector('[data-error-for="' + c + '"]').textContent = '';
+      }
+    });
+  });
+
   form.addEventListener('input', function () {
     if (!iniciou) { iniciou = true; track('start'); }
   });
