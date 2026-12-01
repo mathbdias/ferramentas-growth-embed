@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste de embed: calculadora IA integrada</title>
+<style>body{font-family:system-ui,sans-serif;max-width:900px;margin:0 auto;padding:16px;color:#3D3450}
+iframe{width:100%;border:0;min-height:1500px}pre{background:#F1EDFF;padding:12px;border-radius:8px;max-height:220px;overflow:auto;font-size:12px}</style>
+</head>
+<body>
+<h1 style="color:#25094C">Página-mãe de teste</h1>
+<p>A calculadora abaixo está em iframe. Os eventos recebidos por <code>postMessage</code> são repassados ao <code>dataLayer</code> e listados aqui.</p>
+<iframe id="calc" src="calculadora-ia-integrada/index.html" title="Calculadora IA integrada"></iframe>
+<h2 style="color:#25094C">Eventos recebidos</h2>
+<pre id="log">(nenhum ainda)</pre>
+<script>
+window.dataLayer = window.dataLayer || [];
+window.addEventListener('message', function (e) {
+  if (!e.data || e.data.source !== 'ferramentas_growth') return;
+  window.dataLayer.push(e.data.payload);
+  var log = document.getElementById('log');
+  log.textContent = (log.textContent === '(nenhum ainda)' ? '' : log.textContent + '\n') + JSON.stringify(e.data.payload);
+});
+</script>
+</body>
+</html>
