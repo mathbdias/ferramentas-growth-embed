@@ -39,6 +39,8 @@ input {
 }
 input:focus-visible { outline: 3px solid var(--magenta); outline-offset: 1px; border-color: var(--magenta); }
 input[aria-invalid="true"] { border-color: var(--magenta); }
+.opt { font-weight: 600; opacity: .75; font-size: .9em; }
+.nota { font-size: .92rem; border-left: 6px solid var(--laranja); }
 .hint { font-size: .85rem; margin: 6px 0 0; opacity: .85; }
 .error { font-size: .85rem; margin: 6px 0 0; color: #B3125F; font-weight: 600; min-height: 0; }
 .error:empty { display: none; }
@@ -78,7 +80,7 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
   <header class="calc__intro">
     <h1>Quanto sua clínica está deixando de ganhar sem uma IA integrada?</h1>
     <p>Descubra quanto sua clínica pode estar deixando de aproveitar em receita e capacidade de atendimento devido às faltas e ao tempo dedicado a tarefas operacionais.</p>
-    <p class="calc__intro-sub"><strong>Preencha 5 informações e veja uma estimativa mensal.</strong> Leva aproximadamente 1 minuto. Você pode informar valores aproximados.</p>
+    <p class="calc__intro-sub"><strong>Preencha 3 informações e veja uma estimativa mensal.</strong> Com mais 2 dados opcionais, o resultado fica completo. Leva aproximadamente 1 minuto, e você pode informar valores aproximados.</p>
   </header>
 
   <form class="card form" id="form" novalidate>
@@ -93,13 +95,13 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
       <p class="error" data-error-for="valorConsulta" role="alert"></p>
     </div>
     <div class="field">
-      <label for="faltasPct">Qual é o percentual médio de faltas na sua clínica?</label>
+      <label for="faltasPct">Qual é o percentual médio de faltas na sua clínica? <span class="opt">(opcional)</span></label>
       <input id="faltasPct" name="faltasPct" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 15%" aria-describedby="h-faltas">
       <p class="hint" id="h-faltas">Considere a proporção de pacientes que agendam, mas não comparecem.</p>
       <p class="error" data-error-for="faltasPct" role="alert"></p>
     </div>
     <div class="field">
-      <label for="minutosDoc">Quantos minutos são gastos com o registro do prontuário por consulta?</label>
+      <label for="minutosDoc">Quantos minutos são gastos com o registro do prontuário por consulta? <span class="opt">(opcional)</span></label>
       <input id="minutosDoc" name="minutosDoc" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 8 minutos" aria-describedby="h-doc">
       <p class="hint" id="h-doc">Considere o tempo dedicado ao registro das informações após o atendimento.</p>
       <p class="error" data-error-for="minutosDoc" role="alert"></p>
@@ -118,7 +120,7 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
       <p id="hero-text"></p>
       <span class="badge" id="badge"></span>
       <p class="result-hero__value" id="v-combinado"></p>
-      <p class="result-hero__label">Potencial combinado estimado entre oportunidades relacionadas às faltas e capacidade adicional de atendimento.</p>
+      <p class="result-hero__label" id="hero-label">Potencial combinado estimado entre oportunidades relacionadas às faltas e capacidade adicional de atendimento.</p>
       <p class="disclaimer">Estimativa calculada a partir das informações preenchidas. Não representa garantia de faturamento.</p>
     </div>
 
@@ -128,6 +130,8 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
       <div class="card stat"><strong id="v-consultas"></strong><span>Capacidade adicional estimada de atendimento por mês</span></div>
       <div class="card stat"><strong id="v-capacidade"></strong><span>Potencial financeiro associado à capacidade adicional de atendimento</span></div>
     </div>
+
+    <p class="card nota" id="nota-opcional" hidden></p>
 
     <div class="card reco" id="reco">
       <h3 id="reco-title"></h3>
@@ -193,26 +197,35 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
     else if (c > LIMITES.consultas) erros.consultas = 'Confira o valor: informe até ' + LIMITES.consultas.toLocaleString('pt-BR') + ' consultas por mês.';
     if (!(v > 0)) erros.valorConsulta = 'Informe o valor médio da consulta.';
     else if (v > LIMITES.valorConsulta) erros.valorConsulta = 'Confira o valor: informe até R$ ' + LIMITES.valorConsulta.toLocaleString('pt-BR') + ' por consulta.';
-    if (!(f >= 0 && f <= 100)) erros.faltasPct = 'Informe um percentual entre 0 e 100.';
-    else if (f > 0 && f < 1) erros.faltasPct = 'Confira o valor: informe 15 para 15%, por exemplo.';
-    if (!(d >= 0)) erros.minutosDoc = 'Informe os minutos de registro por consulta.';
+    // faltasPct e minutosDoc são opcionais (null = em branco), mas ao menos um deve ser informado.
+    var temF = f !== null && f !== undefined, temD = d !== null && d !== undefined;
+    if (temF) {
+      if (!(f >= 0 && f <= 100)) erros.faltasPct = 'Informe um percentual entre 0 e 100.';
+      else if (f > 0 && f < 1) erros.faltasPct = 'Confira o valor: informe 15 para 15%, por exemplo.';
+    }
+    if (temD && !(d >= 0)) erros.minutosDoc = 'Informe os minutos de registro por consulta.';
+    if (!temF && !temD) erros.faltasPct = 'Informe ao menos o percentual de faltas ou os minutos de registro para calcular.';
     if (!(t > 0)) erros.duracaoConsulta = 'Informe a duração média da consulta.';
     else if (t > LIMITES.duracaoConsulta) erros.duracaoConsulta = 'Confira o valor: informe até ' + LIMITES.duracaoConsulta + ' minutos.';
-    if (!erros.minutosDoc && !erros.duracaoConsulta && d > t * 3)
+    if (temD && !erros.minutosDoc && !erros.duracaoConsulta && d > t * 3)
       erros.minutosDoc = 'Confira o valor: o registro parece maior que a própria consulta.';
     return erros;
   }
 
   function calcular(entrada, premissas) {
     var p = premissas || PREMISSAS;
+    var faltasInformado = entrada.faltasPct !== null && entrada.faltasPct !== undefined;
+    var docInformado = entrada.minutosDoc !== null && entrada.minutosDoc !== undefined;
+    var faltasPct = faltasInformado ? entrada.faltasPct : 0;
+    var minutosDoc = docInformado ? entrada.minutosDoc : 0;
 
     // Indicador 1: potencial financeiro associado às faltas
-    var faltasEstimadas = entrada.consultas * (entrada.faltasPct / 100);
+    var faltasEstimadas = entrada.consultas * (faltasPct / 100);
     var faltasRecuperaveis = faltasEstimadas * p.faltasRecuperaveis;
     var potencialFaltas = faltasRecuperaveis * entrada.valorConsulta;
 
     // Indicador 2: horas recuperadas com documentação
-    var minutosTotaisDoc = entrada.consultas * entrada.minutosDoc;
+    var minutosTotaisDoc = entrada.consultas * minutosDoc;
     var minutosRecuperados = minutosTotaisDoc * p.docRecuperavel;
     var horasRecuperadas = minutosRecuperados / 60;
 
@@ -239,6 +252,8 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
     else classificacao = 'alto';
 
     return {
+      faltasInformado: faltasInformado,
+      docInformado: docInformado,
       faltasEstimadas: faltasEstimadas,
       faltasRecuperaveis: faltasRecuperaveis,
       potencialFaltas: potencialFaltas,
@@ -271,6 +286,7 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
   var custom = (window.CALC_IA_CONFIG && window.CALC_IA_CONFIG.urls) || {};
   Object.keys(custom).forEach(function (k) { URLS[k] = custom[k]; });
 
+  var OPCIONAIS = ['faltasPct', 'minutosDoc'];
   var CAMPOS = ['consultas', 'valorConsulta', 'faltasPct', 'minutosDoc', 'duracaoConsulta'];
 
   var RECOMENDACAO = {
@@ -343,7 +359,11 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
 
   function lerEntrada() {
     var e = {};
-    CAMPOS.forEach(function (c) { e[c] = CalcIA.parseNumeroBR($(c).value); });
+    CAMPOS.forEach(function (c) {
+      var bruto = $(c).value.trim();
+      // faltasPct e minutosDoc são opcionais: em branco = null
+      e[c] = (bruto === '' && OPCIONAIS.indexOf(c) >= 0) ? null : CalcIA.parseNumeroBR(bruto);
+    });
     return e;
   }
 
@@ -363,10 +383,23 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
     $('hero-text').textContent = cls.msg + ' Com base nas informações preenchidas, há espaço para melhorar o aproveitamento da agenda e otimizar o tempo dedicado às tarefas operacionais.';
     $('badge').textContent = cls.rotulo;
     $('v-combinado').textContent = moeda.format(r.combinado) + '/mês';
-    $('v-faltas').textContent = moeda.format(r.potencialFaltas);
-    $('v-horas').textContent = decimal1.format(r.horasRecuperadas) + (r.horasRecuperadas > 1 ? ' horas' : ' hora');
-    $('v-consultas').textContent = inteiro.format(consultas) + (consultas === 1 ? ' consulta' : ' consultas');
-    $('v-capacidade').textContent = moeda.format(r.potencialCapacidade);
+    var NI = 'Não informado';
+    $('v-faltas').textContent = r.faltasInformado ? moeda.format(r.potencialFaltas) : NI;
+    $('v-horas').textContent = r.docInformado ? decimal1.format(r.horasRecuperadas) + (r.horasRecuperadas > 1 ? ' horas' : ' hora') : NI;
+    $('v-consultas').textContent = r.docInformado ? inteiro.format(consultas) + (consultas === 1 ? ' consulta' : ' consultas') : NI;
+    $('v-capacidade').textContent = r.docInformado ? moeda.format(r.potencialCapacidade) : NI;
+
+    var nota = $('nota-opcional');
+    var faltantes = [];
+    if (!r.faltasInformado) faltantes.push('o percentual de faltas');
+    if (!r.docInformado) faltantes.push('os minutos de registro do prontuário');
+    nota.hidden = faltantes.length === 0;
+    nota.textContent = faltantes.length
+      ? 'Você não informou ' + faltantes.join(' nem ') + ', então o resultado considera apenas ' + (r.faltasInformado ? 'o potencial associado às faltas' : 'a capacidade adicional de atendimento') + '. Refaça o cálculo com esse dado para ver o potencial completo.'
+      : '';
+    $('hero-label').textContent = faltantes.length
+      ? 'Potencial estimado a partir das informações preenchidas.'
+      : 'Potencial combinado estimado entre oportunidades relacionadas às faltas e capacidade adicional de atendimento.';
 
     $('reco-title').textContent = rec.titulo;
     $('reco-text1').innerHTML = rec.textos[0];
@@ -404,7 +437,8 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
       cenario: r.cenario,
       classificacao: r.classificacao,
       produto_recomendado: RECOMENDACAO[r.cenario].produto,
-      potencial_combinado: Math.round(r.combinado)
+      potencial_combinado: Math.round(r.combinado),
+      opcionais: r.faltasInformado && r.docInformado ? 'ambos' : (r.faltasInformado ? 'so_faltas' : 'so_registro')
     });
   });
 
