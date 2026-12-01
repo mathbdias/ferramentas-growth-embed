@@ -108,7 +108,8 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
     </div>
     <div class="field">
       <label for="duracaoConsulta">Qual é a duração média de uma consulta?</label>
-      <input id="duracaoConsulta" name="duracaoConsulta" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 30 minutos">
+      <input id="duracaoConsulta" name="duracaoConsulta" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 30 minutos" aria-describedby="h-duracao">
+      <p class="hint" id="h-duracao">Informe em minutos. Para 1 hora, digite 60.</p>
       <p class="error" data-error-for="duracaoConsulta" role="alert"></p>
     </div>
     <button class="btn btn--primary" type="submit">Calcular meu potencial</button>
@@ -170,7 +171,7 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
     limiteImportante: 15000 // até R$ 15.000 => importante; acima => alto potencial
   };
 
-  var LIMITES = { consultas: 100000, valorConsulta: 100000, duracaoConsulta: 480 };
+  var LIMITES = { consultas: 100000, valorConsulta: 100000, duracaoConsulta: 480, duracaoMinima: 5 };
 
   // Converte "R$ 1.250,50", "15%", "8 minutos", "400" em número. Qualquer outra coisa => NaN
   // (negativos, texto misto, notação científica e decimais com 3+ casas, como "1,000").
@@ -206,7 +207,7 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
     if (temD && !(d >= 0)) erros.minutosDoc = 'Informe os minutos de registro por consulta.';
     if (!temF && !temD) erros.faltasPct = 'Informe ao menos o percentual de faltas ou os minutos de registro para calcular.';
     if (!(t > 0)) erros.duracaoConsulta = 'Informe a duração média da consulta.';
-    else if (t > LIMITES.duracaoConsulta) erros.duracaoConsulta = 'Confira o valor: informe até ' + LIMITES.duracaoConsulta + ' minutos.';
+    else if (t < LIMITES.duracaoMinima || t > LIMITES.duracaoConsulta) erros.duracaoConsulta = 'Informe a duração em minutos, de ' + LIMITES.duracaoMinima + ' a ' + LIMITES.duracaoConsulta + ' (para 1 hora, digite 60).';
     if (temD && !erros.minutosDoc && !erros.duracaoConsulta && d > t * 3)
       erros.minutosDoc = 'Confira o valor: o registro parece maior que a própria consulta.';
     return erros;
