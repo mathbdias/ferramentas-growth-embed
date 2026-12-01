@@ -43,7 +43,7 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
 .error { font-size: .85rem; margin: 6px 0 0; color: #B3125F; font-weight: 600; min-height: 0; }
 .error:empty { display: none; }
 .btn {
-  display: inline-block; border: 0; border-radius: 999px; padding: 15px 28px; font: inherit; font-weight: 800;
+  display: inline-block; border: 0; border-radius: 999px; padding: 15px 28px; font: inherit; font-size: 1.2rem; font-weight: 800; line-height: 1.25;
   cursor: pointer; text-decoration: none; text-align: center; transition: transform .1s, box-shadow .1s;
 }
 .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(229, 25, 127, .35); }
@@ -51,25 +51,25 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
 .btn--primary { background: var(--magenta); color: #fff; }
 .form .btn { width: 100%; }
 .btn--secondary { background: var(--roxo); color: #fff; }
-.btn--link { background: none; color: var(--roxo); text-decoration: underline; display: block; margin: 24px auto 0; padding: 8px; }
+.btn--link { background: none; color: var(--roxo); text-decoration: underline; display: block; margin: 24px auto 0; padding: 12px 16px; font-size: 1rem; }
 .results[hidden] { display: none; }
 .result-hero { background: var(--roxo); color: #fff; border-bottom: 6px solid var(--laranja); }
 .result-hero h2 { margin: 0 0 8px; font-size: 1.5rem; }
 .result-hero p { margin: 0 0 12px; }
 .badge { display: inline-block; background: var(--lilas); color: var(--roxo); font-weight: 800; border-radius: 999px; padding: 4px 14px; font-size: .85rem; }
-.result-hero__value { font-size: clamp(2.2rem, 7vw, 3.2rem); font-weight: 800; margin: 14px 0 4px !important; line-height: 1.1; }
+.result-hero__value { overflow-wrap: anywhere; font-size: clamp(1.5rem, 8.5vw, 3.2rem); font-weight: 800; margin: 14px 0 4px !important; line-height: 1.1; }
 .result-hero__label { font-size: .95rem; }
 .disclaimer { font-size: .8rem; opacity: .8; margin: 0 !important; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
 .stat { display: flex; flex-direction: column; gap: 6px; }
-.stat strong { color: var(--roxo); font-size: 1.7rem; font-weight: 800; line-height: 1.15; }
+.stat strong { overflow-wrap: anywhere; color: var(--roxo); font-size: 1.7rem; font-weight: 800; line-height: 1.15; }
 .stat span { font-size: .9rem; }
 .reco { border-left: 6px solid var(--magenta); }
 .reco h3, .extra h3 { color: var(--roxo); margin: 0 0 10px; font-size: 1.35rem; }
 .reco p, .extra p { margin: 0 0 12px; }
 .reco .btn, .extra .btn { margin-top: 8px; }
-.extra__tag { color: var(--magenta); font-weight: 800; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 6px !important; }
-@media (max-width: 560px) { .grid { grid-template-columns: 1fr; } .card { padding: 20px; } }
+.extra__tag { color: var(--roxo); border-left: 4px solid var(--magenta); padding-left: 8px; font-weight: 800; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 6px !important; }
+@media (max-width: 560px) { .grid { grid-template-columns: 1fr; } .card { padding: 20px; } .stat strong { font-size: 1.35rem; } }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:hover { transform: none; } }
 </style>
 </head>
@@ -166,16 +166,20 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
     limiteImportante: 15000 // até R$ 15.000 => importante; acima => alto potencial
   };
 
-  // Converte "R$ 1.250,50", "15%", "8 minutos", "400" em número. Inválido => NaN.
+  var LIMITES = { consultas: 100000, valorConsulta: 100000, duracaoConsulta: 480 };
+
+  // Converte "R$ 1.250,50", "15%", "8 minutos", "400" em número. Qualquer outra coisa => NaN
+  // (negativos, texto misto, notação científica e decimais com 3+ casas, como "1,000").
   function parseNumeroBR(valor) {
-    if (typeof valor === 'number') return valor;
-    var s = String(valor == null ? '' : valor).replace(/[^\d.,]/g, '');
-    if (!/\d/.test(s)) return NaN;
-    var temVirgula = s.indexOf(',') >= 0;
-    var temPonto = s.indexOf('.') >= 0;
-    if (temVirgula && temPonto) s = s.replace(/\./g, '').replace(',', '.');
-    else if (temVirgula) s = s.replace(',', '.');
-    else if (temPonto && /^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    if (typeof valor === 'number') return isFinite(valor) ? valor : NaN;
+    var s = String(valor == null ? '' : valor)
+      .replace(/R\$|%|minutos?|min\b|consultas?|horas?/gi, '')
+      .replace(/\s+/g, '');
+    if (!s) return NaN;
+    if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); // 1.250,50
+    else if (/^\d+(,\d{1,2})?$/.test(s)) s = s.replace(',', '.'); // 250,5
+    else if (/^\d+\.\d{1,2}$/.test(s)) { /* 2.5 */ }
+    else return NaN;
     var n = Number(s);
     return isFinite(n) ? n : NaN;
   }
@@ -186,10 +190,14 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
     var c = entrada.consultas, v = entrada.valorConsulta, f = entrada.faltasPct,
       d = entrada.minutosDoc, t = entrada.duracaoConsulta;
     if (!(c > 0)) erros.consultas = 'Informe a quantidade de consultas por mês.';
+    else if (c > LIMITES.consultas) erros.consultas = 'Confira o valor: informe até ' + LIMITES.consultas.toLocaleString('pt-BR') + ' consultas por mês.';
     if (!(v > 0)) erros.valorConsulta = 'Informe o valor médio da consulta.';
-    if (!(f >= 0 && f <= 100)) erros.faltasPct = 'Informe um percentual entre 0% e 100%.';
+    else if (v > LIMITES.valorConsulta) erros.valorConsulta = 'Confira o valor: informe até R$ ' + LIMITES.valorConsulta.toLocaleString('pt-BR') + ' por consulta.';
+    if (!(f >= 0 && f <= 100)) erros.faltasPct = 'Informe um percentual entre 0 e 100.';
+    else if (f > 0 && f < 1) erros.faltasPct = 'Confira o valor: informe 15 para 15%, por exemplo.';
     if (!(d >= 0)) erros.minutosDoc = 'Informe os minutos de registro por consulta.';
     if (!(t > 0)) erros.duracaoConsulta = 'Informe a duração média da consulta.';
+    else if (t > LIMITES.duracaoConsulta) erros.duracaoConsulta = 'Confira o valor: informe até ' + LIMITES.duracaoConsulta + ' minutos.';
     if (!erros.minutosDoc && !erros.duracaoConsulta && d > t * 3)
       erros.minutosDoc = 'Confira o valor: o registro parece maior que a própria consulta.';
     return erros;
@@ -291,7 +299,14 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
       ]
     }
   };
-  RECOMENDACAO.NENHUM = RECOMENDACAO.C;
+  RECOMENDACAO.NENHUM = {
+    produto: 'amelia_solucoes', url: 'solucoesIA', cta: 'Conheça as soluções de IA da Amplimed',
+    titulo: 'Sua operação já aproveita bem o tempo e a agenda',
+    textos: [
+      'Com os valores informados, não identificamos faltas nem tempo de registro a recuperar. Se algum dado estiver diferente da realidade, refaça o cálculo.',
+      'Mesmo assim, a inteligência artificial integrada ao prontuário pode apoiar outras etapas da rotina da sua clínica.'
+    ]
+  };
 
   var CLASSIFICACAO = {
     pontual: { rotulo: 'Oportunidade pontual', msg: 'Sua clínica já opera com bom aproveitamento, e ainda há ganhos pontuais a capturar.' },
@@ -304,6 +319,7 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
   var iniciou = false;
 
   var moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  var inteiro = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
   var decimal1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 1 });
 
   // Tracking: dataLayer (GTM) + postMessage para a página-mãe quando embutida em iframe. Sem dados pessoais.
@@ -348,8 +364,8 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
     $('badge').textContent = cls.rotulo;
     $('v-combinado').textContent = moeda.format(r.combinado) + '/mês';
     $('v-faltas').textContent = moeda.format(r.potencialFaltas);
-    $('v-horas').textContent = decimal1.format(r.horasRecuperadas) + ' horas';
-    $('v-consultas').textContent = consultas + (consultas === 1 ? ' consulta' : ' consultas');
+    $('v-horas').textContent = decimal1.format(r.horasRecuperadas) + (r.horasRecuperadas > 1 ? ' horas' : ' hora');
+    $('v-consultas').textContent = inteiro.format(consultas) + (consultas === 1 ? ' consulta' : ' consultas');
     $('v-capacidade').textContent = moeda.format(r.potencialCapacidade);
 
     $('reco-title').textContent = rec.titulo;
