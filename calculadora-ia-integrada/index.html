@@ -379,7 +379,11 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
   function renderizar(r) {
     var cls = CLASSIFICACAO[r.classificacao];
     var rec = RECOMENDACAO[r.cenario];
-    var consultas = Math.floor(r.consultasAdicionais);
+    // Abaixo de 10, mostra uma casa decimal para o card bater com o valor financeiro (3,5 × R$ 300 = R$ 1.050);
+    // a partir de 10, arredonda para baixo, como no briefing (74 para 74,7).
+    var ca = r.consultasAdicionais;
+    var consultasTxt = ca < 10 ? decimal1.format(ca) : inteiro.format(Math.floor(ca));
+    var consultasPlural = ca > 1;
 
     $('hero-text').textContent = cls.msg + ' Com base nas informações preenchidas, há espaço para melhorar o aproveitamento da agenda e otimizar o tempo dedicado às tarefas operacionais.';
     $('badge').textContent = cls.rotulo;
@@ -387,7 +391,7 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
     var NI = 'Não informado';
     $('v-faltas').textContent = r.faltasInformado ? moeda.format(r.potencialFaltas) : NI;
     $('v-horas').textContent = r.docInformado ? decimal1.format(r.horasRecuperadas) + (r.horasRecuperadas > 1 ? ' horas' : ' hora') : NI;
-    $('v-consultas').textContent = r.docInformado ? inteiro.format(consultas) + (consultas === 1 ? ' consulta' : ' consultas') : NI;
+    $('v-consultas').textContent = r.docInformado ? consultasTxt + (consultasPlural ? ' consultas' : ' consulta') : NI;
     $('v-capacidade').textContent = r.docInformado ? moeda.format(r.potencialCapacidade) : NI;
 
     var nota = $('nota-opcional');
