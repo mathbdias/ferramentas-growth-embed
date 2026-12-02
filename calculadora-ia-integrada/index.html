@@ -17,8 +17,8 @@
   --lilas: #F1EDFF;
   --texto: #3D3450;
   --borda: #D9D0F2;
-  --vidro: rgba(241, 237, 255, .08);
-  --vidro-borda: rgba(241, 237, 255, .18);
+  --vidro: rgba(241, 237, 255, .10);
+  --vidro-borda: rgba(241, 237, 255, .20);
 }
 * { box-sizing: border-box; }
 body {
@@ -34,19 +34,12 @@ body {
 .calc__intro p { margin: 0 0 8px; }
 .calc__intro-sub { font-size: .95rem; }
 
-/* Calculadora: corpo roxo com painel de campos (esquerda) e visor de resultado (direita) */
-.device {
-  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 10px; align-items: stretch;
-  grid-template-areas: "form display";
-  background: var(--roxo); border-radius: 28px; padding: 10px; margin-top: 24px;
-  box-shadow: 0 20px 50px rgba(37, 9, 76, .25);
-}
-.panel { border-radius: 20px; padding: 28px; min-width: 0; }
-.panel--input { background: var(--lilas); grid-area: form; display: flex; flex-direction: column; justify-content: space-between; }
-
-.panel--display {
-  background: var(--roxo-vibrante); color: #fff; border: 1px solid var(--vidro-borda);
-  display: flex; flex-direction: column; container-type: inline-size; grid-area: display;
+/* Duas colunas: formulário (esquerda) e calculadora com o resultado (direita). Terminam na mesma linha. */
+.device { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: stretch; margin-top: 24px; }
+.panel { border-radius: 24px; padding: 28px; min-width: 0; }
+.panel--input {
+  background: #fff; box-shadow: 0 2px 14px rgba(37, 9, 76, .10);
+  display: flex; flex-direction: column; justify-content: space-between;
 }
 
 /* Campos */
@@ -55,7 +48,7 @@ label { display: block; font-weight: 700; color: var(--roxo); margin-bottom: 6px
 .opt { font-weight: 600; opacity: .75; font-size: .9em; }
 input {
   width: 100%; padding: 14px 16px; font: inherit; color: var(--texto);
-  border: 2px solid var(--borda); border-radius: 12px; background: #fff;
+  border: 2px solid var(--borda); border-radius: 12px; background: var(--lilas);
 }
 input:focus-visible { outline: 3px solid var(--magenta); outline-offset: 1px; border-color: var(--magenta); }
 input[aria-invalid="true"] { border-color: var(--magenta); }
@@ -75,69 +68,93 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
 .btn--secondary { background: var(--roxo); color: #fff; }
 .btn--link { background: none; color: var(--lilas); text-decoration: underline; display: block; margin: 4px auto 0; padding: 12px 16px; font-size: 1rem; }
 
-/* Visor */
+/* Calculadora (mockup): corpo roxo, tela clara, teclas com relevo */
+.stage { display: flex; justify-content: center; align-items: stretch; min-width: 0; }
+.calculator {
+  width: 100%; max-width: 600px; background: var(--roxo); color: #fff; border-radius: 40px; padding: 26px 22px 22px;
+  display: flex; flex-direction: column; gap: 16px; container-type: inline-size;
+  box-shadow: 0 26px 50px rgba(37, 9, 76, .30), inset 0 2px 0 rgba(255, 255, 255, .14), inset 0 -6px 0 rgba(0, 0, 0, .22);
+}
+.calculator__head { padding: 0 6px; }
 .display__tag {
-  display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: .78rem; font-weight: 800;
+  display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: .78rem; font-weight: 800;
   text-transform: uppercase; letter-spacing: .08em; color: var(--lilas);
 }
 .display__tag::before { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--laranja); }
-.panel--display h2 { margin: 0 0 6px; font-size: 1.2rem; line-height: 1.3; }
-.display__text { margin: 0 0 12px; font-size: .92rem; color: var(--lilas); min-height: 1.4em; }
-.badge { display: inline-block; background: var(--lilas); color: var(--roxo); font-weight: 800; border-radius: 999px; padding: 4px 14px; font-size: .85rem; }
+.calculator h2 { margin: 0 0 6px; font-size: 1.2rem; line-height: 1.3; }
+.display__text { margin: 0; font-size: .9rem; color: var(--lilas); min-height: 1.4em; }
+
+/* Tela (LCD) */
+.screen {
+  background: var(--lilas); color: var(--roxo); border-radius: 20px; padding: 18px 20px;
+  box-shadow: inset 0 4px 10px rgba(37, 9, 76, .22), inset 0 0 0 2px rgba(37, 9, 76, .08);
+}
+.badge { display: inline-block; background: var(--roxo); color: #fff; font-weight: 800; border-radius: 999px; padding: 4px 14px; font-size: .8rem; }
 .badge[hidden], .display__label[hidden], .display__disclaimer[hidden], .nota[hidden] { display: none; }
 .display__value {
-  margin: 12px 0 0; padding-bottom: 12px; border-bottom: 4px solid var(--laranja); overflow-wrap: anywhere;
-  font-size: clamp(1.25rem, 4.6vw, 2.9rem); font-size: clamp(1.25rem, 9cqw, 2.9rem); font-weight: 800; line-height: 1.1;
+  margin: 10px 0 0; padding-bottom: 10px; border-bottom: 4px solid var(--laranja); overflow-wrap: anywhere; text-align: right;
+  font-size: clamp(1.1rem, 4.6vw, 2.9rem); font-size: clamp(1.1rem, 8.4cqw, 2.9rem); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums;
 }
-.display__label { margin: 10px 0 0; font-size: .9rem; color: var(--lilas); }
-.display__disclaimer { margin: 6px 0 0; font-size: .78rem; color: var(--lilas); opacity: .85; }
-.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
-@container (max-width: 330px) { .stats { grid-template-columns: minmax(0, 1fr); } }
-.stat { background: var(--vidro); border: 1px solid var(--vidro-borda); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.display__label { margin: 10px 0 0; font-size: .88rem; color: var(--texto); }
+.display__disclaimer { margin: 6px 0 0; font-size: .76rem; color: var(--texto); opacity: .9; }
+
+/* Teclas: os 4 indicadores */
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@container (max-width: 340px) { .stats { grid-template-columns: minmax(0, 1fr); } }
+.stat {
+  background: var(--vidro); border: 1px solid var(--vidro-borda); border-bottom: 5px solid rgba(0, 0, 0, .35);
+  border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+}
 .stat strong { font-size: 1.3rem; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
 .stat span { font-size: .8rem; color: var(--lilas); line-height: 1.35; }
-.nota { margin: 14px 0 0; font-size: .85rem; color: var(--lilas); border-left: 4px solid var(--laranja); padding-left: 10px; }
-.device.is-empty .display__value, .device.is-empty .stat strong { color: var(--lilas); opacity: .45; }
+.nota { margin: 0; font-size: .85rem; color: var(--lilas); border-left: 4px solid var(--laranja); padding-left: 10px; }
+.device.is-empty .display__value, .device.is-empty .stat strong { opacity: .4; }
 
-/* Recomendação e oportunidade adicional, dentro do visor */
-.recos { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; flex: 1; }
+/* Recomendação (tecla "=") */
+.recos { display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .recos[hidden] { display: none; }
-.reco, .extra { background: var(--vidro); border: 1px solid var(--vidro-borda); border-radius: 14px; padding: 18px; color: var(--lilas); display: flex; flex-direction: column; }
-.reco { border-left: 6px solid var(--magenta); }
-.reco h3, .extra h3 { color: #fff; margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; }
-.reco p, .extra p { margin: 0 0 10px; font-size: .9rem; }
-.reco strong, .extra strong { color: #fff; }
-.reco .btn, .extra .btn { width: 100%; margin-top: auto; }
-.btn--light { background: var(--lilas); color: var(--roxo); }
-.btn--light:hover { box-shadow: 0 4px 14px rgba(241, 237, 255, .3); }
-.panel--display .btn:focus-visible { outline-color: #fff; }
-.extra__tag { color: var(--lilas); border-left: 4px solid var(--magenta); padding-left: 8px; font-weight: 800; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 8px !important; }
-.recos .btn--link { grid-column: 1 / -1; margin: 0 auto; }
-
-/* Visor largo: recomendação e oportunidade adicional lado a lado, 4 indicadores em uma linha */
-@container (min-width: 520px) {
-  .recos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.reco {
+  background: var(--vidro); border: 1px solid var(--vidro-borda); border-left: 6px solid var(--magenta); border-radius: 18px;
+  padding: 16px; flex: 1; display: flex; flex-direction: column;
 }
-@container (min-width: 560px) {
-  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .stat { padding: 10px; }
-  .stat strong { font-size: 1.05rem; }
-  .stat span { font-size: .75rem; }
+.reco h3 { color: #fff; margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; }
+.reco p { margin: 0 0 10px; font-size: .9rem; color: var(--lilas); }
+.reco strong { color: #fff; }
+.btn--key {
+  background: var(--magenta); color: #fff; border-radius: 16px; width: 100%; margin-top: auto;
+  border-bottom: 5px solid #A80F5E; box-shadow: 0 2px 0 rgba(0, 0, 0, .2);
 }
+.btn--key:hover { box-shadow: 0 5px 14px rgba(229, 25, 127, .45); }
+.btn--key:active { transform: translateY(3px); border-bottom-width: 2px; }
+.btn--key:focus-visible, .calculator .btn:focus-visible { outline-color: #fff; }
 
-/* Abaixo de 1100 px o visor ficaria muito mais alto que os campos: empilha (formulário, depois visor largo) */
+/* Oportunidade adicional: faixa abaixo das colunas */
+.banner {
+  margin-top: 28px; background: #fff; border-radius: 24px; padding: 24px 28px; box-shadow: 0 2px 14px rgba(37, 9, 76, .10);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 32px; align-items: center;
+}
+.banner[hidden] { display: none; }
+.banner h3 { color: var(--roxo); margin: 0 0 8px; font-size: 1.3rem; line-height: 1.25; }
+.banner p { margin: 0 0 8px; }
+.banner__texto p:last-child { margin-bottom: 0; }
+.extra__tag { color: var(--roxo); border-left: 4px solid var(--magenta); padding-left: 8px; font-weight: 800; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 8px !important; }
+
+/* Abaixo de 1100 px a calculadora vai para baixo dos campos, centralizada */
 @media (max-width: 1099px) {
-  .device { grid-template-columns: minmax(0, 1fr); grid-template-areas: "form" "display"; }
-  .device.is-empty .panel--display { display: none; }
+  .device { grid-template-columns: minmax(0, 1fr); }
+  .device.is-empty .stage { display: none; }
 }
 @media (min-width: 761px) and (max-width: 1099px) {
   .panel--input > * { max-width: 560px; }
 }
 @media (max-width: 760px) {
   .panel { padding: 20px; }
+  .calculator { border-radius: 32px; padding: 22px 16px 18px; }
   .stat strong { font-size: 1.2rem; }
+  .banner { grid-template-columns: minmax(0, 1fr); padding: 20px; }
+  .banner .btn { width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:hover, .btn--key:active { transform: none; } }
 </style>
 </head>
 <body>
@@ -181,46 +198,52 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
       <button class="btn btn--primary" type="submit">Calcular meu potencial</button>
     </form>
 
-    <section class="panel panel--display" id="display" aria-live="polite" aria-labelledby="display-titulo">
-      <p class="display__tag">Resultado mensal estimado</p>
-      <h2 id="display-titulo">Veja onde sua clínica pode ganhar eficiência</h2>
-      <p class="display__text" id="hero-text"></p>
-      <span class="badge" id="badge" hidden></span>
-      <p class="display__value" id="v-combinado">—</p>
-      <p class="display__label" id="hero-label" hidden></p>
-      <p class="display__disclaimer" id="disclaimer" hidden>Estimativa calculada a partir das informações preenchidas. Não representa garantia de faturamento.</p>
-
-      <div class="stats">
-        <div class="stat"><strong id="v-faltas">—</strong><span>Potencial financeiro associado às faltas</span></div>
-        <div class="stat"><strong id="v-horas">—</strong><span>Tempo potencialmente recuperado por mês com a documentação</span></div>
-        <div class="stat"><strong id="v-consultas">—</strong><span>Capacidade adicional estimada de atendimento por mês</span></div>
-        <div class="stat"><strong id="v-capacidade">—</strong><span>Potencial financeiro associado à capacidade adicional de atendimento</span></div>
-      </div>
-
-      <p class="nota" id="nota-opcional" hidden></p>
-
-      <div class="recos" id="results" hidden>
-        <div class="reco" id="reco">
-          <h3 id="reco-title"></h3>
-          <p id="reco-text1"></p>
-          <p id="reco-text2"></p>
-          <a class="btn btn--primary" id="reco-cta" target="_blank" rel="noopener"></a>
+    <section class="stage" id="display" aria-live="polite" aria-labelledby="display-titulo">
+      <div class="calculator">
+        <div class="calculator__head">
+          <p class="display__tag">Resultado mensal estimado</p>
+          <h2 id="display-titulo">Veja onde sua clínica pode ganhar eficiência</h2>
+          <p class="display__text" id="hero-text"></p>
         </div>
 
-        <div class="extra">
-          <p class="extra__tag">Uma oportunidade adicional para sua clínica</p>
-          <h3>Facilite o acesso às informações dos pacientes</h3>
-          <p>Independentemente do principal resultado da calculadora, a consulta ao histórico clínico também pode ser otimizada.</p>
-          <p>Com a <strong>Amélia</strong>, o profissional pode consultar informações do prontuário e recuperar dados do histórico dos pacientes com mais facilidade.</p>
-          <a class="btn btn--light" id="extra-cta" target="_blank" rel="noopener">Veja os planos Amplimed</a>
+        <div class="screen">
+          <span class="badge" id="badge" hidden></span>
+          <p class="display__value" id="v-combinado">—</p>
+          <p class="display__label" id="hero-label" hidden></p>
+          <p class="display__disclaimer" id="disclaimer" hidden>Estimativa calculada a partir das informações preenchidas. Não representa garantia de faturamento.</p>
         </div>
 
-        <button class="btn btn--link" type="button" id="refazer">Refazer cálculo</button>
+        <div class="stats keys">
+          <div class="stat"><strong id="v-faltas">—</strong><span>Potencial financeiro associado às faltas</span></div>
+          <div class="stat"><strong id="v-horas">—</strong><span>Tempo potencialmente recuperado por mês com a documentação</span></div>
+          <div class="stat"><strong id="v-consultas">—</strong><span>Capacidade adicional estimada de atendimento por mês</span></div>
+          <div class="stat"><strong id="v-capacidade">—</strong><span>Potencial financeiro associado à capacidade adicional de atendimento</span></div>
+        </div>
+
+        <p class="nota" id="nota-opcional" hidden></p>
+
+        <div class="recos" id="results" hidden>
+          <div class="reco" id="reco">
+            <h3 id="reco-title"></h3>
+            <p id="reco-text1"></p>
+            <p id="reco-text2"></p>
+            <a class="btn btn--key" id="reco-cta" target="_blank" rel="noopener"></a>
+          </div>
+          <button class="btn btn--link" type="button" id="refazer">Refazer cálculo</button>
+        </div>
       </div>
     </section>
-
   </div>
 
+  <aside class="banner" id="extra" hidden>
+    <div class="banner__texto">
+      <p class="extra__tag">Uma oportunidade adicional para sua clínica</p>
+      <h3>Facilite o acesso às informações dos pacientes</h3>
+      <p>Independentemente do principal resultado da calculadora, a consulta ao histórico clínico também pode ser otimizada.</p>
+      <p>Com a <strong>Amélia</strong>, o profissional pode consultar informações do prontuário e recuperar dados do histórico dos pacientes com mais facilidade.</p>
+    </div>
+    <a class="btn btn--secondary" id="extra-cta" target="_blank" rel="noopener">Veja os planos Amplimed</a>
+  </aside>
 </main>
 <script>
 /*
@@ -402,7 +425,7 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
   };
 
   var $ = function (id) { return document.getElementById(id); };
-  var form = $('form'), results = $('results'), device = $('device'), display = $('display');
+  var form = $('form'), results = $('results'), device = $('device'), display = $('display'), extraPanel = $('extra');
   var MOBILE = window.matchMedia('(max-width: 1099px)');
   var iniciou = false;
 
@@ -451,6 +474,7 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
   function limparVisor() {
     device.classList.add('is-empty');
     results.hidden = true;
+    extraPanel.hidden = true;
     $('hero-text').textContent = 'Preencha os campos ao lado e clique em "Calcular meu potencial" para ver o resultado aqui.';
     ['v-combinado', 'v-faltas', 'v-horas', 'v-consultas', 'v-capacidade'].forEach(function (id) { $(id).textContent = '—'; });
     ['badge', 'hero-label', 'disclaimer', 'nota-opcional'].forEach(function (id) { $(id).hidden = true; });
@@ -547,6 +571,7 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
     var r = CalcIA.calcular(entrada);
     renderizar(r);
     results.hidden = false;
+    extraPanel.hidden = false;
     // Desktop: o visor está ao lado dos campos (rolagem mínima). Celular: o visor vem abaixo do formulário.
     display.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: MOBILE.matches ? 'start' : 'nearest' });
     track('calculate', {
