@@ -10,10 +10,12 @@ iframe{width:100%;border:0;height:900px}pre{background:#F1EDFF;padding:12px;bord
 <body>
 <h1 style="color:#25094C">Página-mãe de teste</h1>
 <p>A calculadora abaixo está em iframe. Os eventos recebidos por <code>postMessage</code> são repassados ao <code>dataLayer</code> e listados aqui.</p>
-<iframe id="calc" src="calculadora-ia-integrada/index.html" title="Calculadora IA integrada"></iframe>
+<iframe id="calc" title="Calculadora IA integrada"></iframe>
 <h2 style="color:#25094C">Eventos recebidos</h2>
 <pre id="log">(nenhum ainda)</pre>
 <script>
+// O parâmetro da URL (ex.: ?v=2) é repassado ao iframe para ignorar versões em cache.
+document.getElementById('calc').src = 'calculadora-ia-integrada/index.html' + location.search;
 window.dataLayer = window.dataLayer || [];
 window.addEventListener('message', function (e) {
   if (!e.data || e.data.source !== 'ferramentas_growth') return;
