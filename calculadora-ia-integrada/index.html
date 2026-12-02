@@ -28,14 +28,14 @@ body {
   font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.55;
 }
-.calc { width: 100%; padding: 32px 16px 48px; } /* ocupa toda a largura do iframe/página que a recebe */
+.calc { width: 100%; max-width: 1160px; margin: 0 auto; padding: 32px 16px 48px; } /* bloco centralizado: formulário e calculadora ficam próximos */
 .calc__intro { max-width: 760px; }
 .calc__intro h1 { color: var(--roxo); font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.2; margin: 0 0 12px; font-weight: 800; }
 .calc__intro p { margin: 0 0 8px; }
 .calc__intro-sub { font-size: .95rem; }
 
 /* Duas colunas: formulário (esquerda) e calculadora com o resultado (direita). Terminam na mesma linha. */
-.device { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: stretch; margin-top: 24px; }
+.device { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 580px); gap: 32px; align-items: stretch; margin-top: 24px; }
 .panel { border-radius: 24px; padding: 28px; min-width: 0; }
 .panel--input {
   background: #fff; box-shadow: 0 2px 14px rgba(37, 9, 76, .10);
@@ -71,7 +71,7 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
 /* Calculadora (mockup): corpo roxo, tela clara, teclas com relevo */
 .stage { display: flex; justify-content: center; align-items: stretch; min-width: 0; }
 .calculator {
-  width: 100%; max-width: 600px; background: var(--roxo); color: #fff; border-radius: 40px; padding: 26px 22px 22px;
+  width: 100%; background: var(--roxo); color: #fff; border-radius: 40px; padding: 26px 22px 22px;
   display: flex; flex-direction: column; gap: 16px; container-type: inline-size;
   box-shadow: 0 26px 50px rgba(37, 9, 76, .30), inset 0 2px 0 rgba(255, 255, 255, .14), inset 0 -6px 0 rgba(0, 0, 0, .22);
 }
