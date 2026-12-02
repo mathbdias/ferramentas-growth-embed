@@ -28,7 +28,7 @@ body {
   font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.55;
 }
-.calc { max-width: 1240px; margin: 0 auto; padding: 32px 16px 48px; }
+.calc { width: 100%; padding: 32px 16px 48px; } /* ocupa toda a largura do iframe/página que a recebe */
 .calc__intro { max-width: 760px; }
 .calc__intro h1 { color: var(--roxo); font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.2; margin: 0 0 12px; font-weight: 800; }
 .calc__intro p { margin: 0 0 8px; }
@@ -94,6 +94,7 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
 .display__disclaimer { margin: 6px 0 0; font-size: .78rem; color: var(--lilas); opacity: .85; }
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
 @container (max-width: 330px) { .stats { grid-template-columns: minmax(0, 1fr); } }
+@container (min-width: 760px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .stat { background: var(--vidro); border: 1px solid var(--vidro-borda); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .stat strong { font-size: 1.3rem; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
 .stat span { font-size: .8rem; color: var(--lilas); line-height: 1.35; }
