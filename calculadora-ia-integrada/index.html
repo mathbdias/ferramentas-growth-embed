@@ -92,8 +92,8 @@ input[aria-invalid="true"] { border-color: var(--magenta-sub-escuro); }
 /* Calculadora (mockup): corpo roxo, tela clara, teclas com relevo */
 .stage { grid-area: display; display: flex; justify-content: center; align-items: stretch; min-width: 0; }
 .calculator {
-  width: 100%; background: var(--roxo); color: #fff; border-radius: 40px; padding: 26px 22px 22px;
-  display: flex; flex-direction: column; gap: 16px; container-type: inline-size;
+  width: 100%; background: var(--roxo); color: #fff; border-radius: 40px; padding: 28px 26px 22px;
+  display: flex; flex-direction: column; gap: 20px; container-type: inline-size;
   box-shadow: 0 26px 50px rgba(37, 9, 76, .30), inset 0 2px 0 var(--vidro-borda);
 }
 .calculator__head { padding: 0 6px; }
@@ -102,12 +102,12 @@ input[aria-invalid="true"] { border-color: var(--magenta-sub-escuro); }
   text-transform: uppercase; letter-spacing: .08em; color: var(--lilas);
 }
 .display__tag::before { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--laranja); }
-.calculator h2 { margin: 0 0 6px; font-size: 1.2rem; line-height: 1.3; }
-.display__text { margin: 0; font-size: .9rem; color: var(--lilas); min-height: 1.4em; }
+.calculator h2 { margin: 0 0 8px; font-size: 1.35rem; line-height: 1.3; }
+.display__text { margin: 0; font-size: .98rem; color: var(--lilas); min-height: 1.4em; }
 
 /* Tela (LCD) */
 .screen {
-  background: var(--lilas); color: var(--roxo); border-radius: 20px; padding: 18px 20px;
+  background: var(--lilas); color: var(--roxo); border-radius: 20px; padding: 24px 24px;
   box-shadow: inset 0 4px 10px rgba(37, 9, 76, .22), inset 0 0 0 2px rgba(37, 9, 76, .08);
 }
 .badge { display: inline-block; background: var(--roxo); color: #fff; font-weight: 800; border-radius: 999px; padding: 4px 14px; font-size: .8rem; }
@@ -117,18 +117,18 @@ input[aria-invalid="true"] { border-color: var(--magenta-sub-escuro); }
   color: var(--roxo-vibrante);
   font-size: clamp(1.1rem, 4.6vw, 2.9rem); font-size: clamp(1.1rem, 8.4cqw, 2.9rem); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums;
 }
-.display__label { margin: 10px 0 0; font-size: .88rem; color: var(--texto); }
+.display__label { margin: 12px 0 0; font-size: .92rem; color: var(--texto); }
 .display__disclaimer { margin: 6px 0 0; font-size: .76rem; color: var(--texto); opacity: .9; }
 
 /* Teclas: os 4 indicadores */
-.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 @container (max-width: 340px) { .stats { grid-template-columns: minmax(0, 1fr); } }
 .stat {
   background: var(--vidro); border: 1px solid var(--vidro-borda); border-bottom: 4px solid var(--vidro-borda);
-  border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+  border-radius: 16px; padding: 18px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0;
 }
-.stat strong { font-size: 1.3rem; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
-.stat span { font-size: .8rem; color: var(--lilas); line-height: 1.35; }
+.stat strong { font-size: 1.5rem; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.stat span { font-size: .85rem; color: var(--lilas); line-height: 1.35; }
 .nota { margin: 0; font-size: .85rem; color: var(--lilas); border-left: 4px solid var(--laranja); padding-left: 10px; }
 .device.is-empty .display__value, .device.is-empty .stat strong { opacity: .4; }
 
@@ -137,13 +137,13 @@ input[aria-invalid="true"] { border-color: var(--magenta-sub-escuro); }
 .recos[hidden] { display: none; }
 .reco {
   background: var(--vidro); border: 1px solid var(--vidro-borda); border-left: 6px solid var(--magenta); border-radius: 18px;
-  padding: 16px; display: flex; flex-direction: column;
+  padding: 22px 20px; display: flex; flex-direction: column;
 }
-.reco h3 { color: #fff; margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; }
-.reco p { margin: 0 0 10px; font-size: .9rem; color: var(--lilas); }
+.reco h3 { color: #fff; margin: 0 0 10px; font-size: 1.2rem; line-height: 1.3; }
+.reco p { margin: 0 0 12px; font-size: .95rem; color: var(--lilas); }
 .reco strong { color: #fff; }
 .btn--key {
-  background: var(--magenta); color: #fff; border-radius: 16px; width: 100%; margin-top: 8px;
+  background: var(--magenta); color: #fff; border-radius: 16px; width: 100%; margin-top: 8px; padding: 16px 28px;
   border-bottom: 5px solid var(--magenta-sub-escuro);
 }
 .recos .btn--link { margin-top: auto; }
