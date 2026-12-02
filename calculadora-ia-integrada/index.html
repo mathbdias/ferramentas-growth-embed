@@ -146,7 +146,7 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
       <h3>Facilite o acesso às informações dos pacientes</h3>
       <p>Independentemente do principal resultado da calculadora, a consulta ao histórico clínico também pode ser otimizada.</p>
       <p>Com a <strong>Amélia</strong>, o profissional pode consultar informações do prontuário e recuperar dados do histórico dos pacientes com mais facilidade.</p>
-      <a class="btn btn--secondary" id="extra-cta" target="_blank" rel="noopener">Conheça a Amélia</a>
+      <a class="btn btn--secondary" id="extra-cta" target="_blank" rel="noopener">Veja os planos Amplimed</a>
     </div>
 
     <button class="btn btn--link" type="button" id="refazer">Refazer cálculo</button>
@@ -282,7 +282,7 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
     transcricao: 'https://www.amplimed.com.br/amelia-transcricao/',
     agendamento: 'https://www.amplimed.com.br/amelia-agendamento/',
     solucoesIA: 'https://www.amplimed.com.br/',
-    amelia: 'https://www.amplimed.com.br/'
+    planos: 'https://www.amplimed.com.br/planos-e-recursos/'
   };
   var custom = (window.CALC_IA_CONFIG && window.CALC_IA_CONFIG.urls) || {};
   Object.keys(custom).forEach(function (k) { URLS[k] = custom[k]; });
@@ -292,19 +292,19 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
 
   var RECOMENDACAO = {
     A: {
-      produto: 'amelia_transcricao', url: 'transcricao', cta: 'Conheça a Amélia Transcrição',
+      produto: 'amelia_transcricao', url: 'transcricao', cta: 'Conheça a Amélia',
       titulo: 'Recupere tempo para dedicar ao que realmente importa',
       textos: [
         'O resultado indica que o tempo dedicado ao registro das consultas representa uma oportunidade importante de otimização para sua clínica.',
-        'Com a <strong>Amélia Transcrição</strong>, você pode registrar consultas e gerar resumos estruturados com inteligência artificial, reduzindo o esforço de documentação manual e liberando tempo para outras atividades.'
+        'Com a <strong>Amélia</strong>, você pode registrar consultas e gerar resumos estruturados com inteligência artificial, reduzindo o esforço de documentação manual e liberando tempo para outras atividades.'
       ]
     },
     B: {
-      produto: 'amelia_agendamento', url: 'agendamento', cta: 'Conheça a Amélia Agendamento',
+      produto: 'amelia_agendamento', url: 'agendamento', cta: 'Conheça a Amélia',
       titulo: 'Aproveite melhor os horários disponíveis na sua clínica',
       textos: [
         'O resultado indica que as faltas representam uma oportunidade importante de melhorar o aproveitamento da agenda e reduzir horários ociosos.',
-        'Com a <strong>Amélia Agendamento</strong>, os pacientes podem consultar horários disponíveis, marcar e cancelar consultas pelo WhatsApp, sem depender exclusivamente da intervenção da recepção.'
+        'Com a <strong>Amélia</strong>, os pacientes podem consultar horários disponíveis, marcar e cancelar consultas pelo WhatsApp, sem depender exclusivamente da intervenção da recepção.'
       ]
     },
     C: {
@@ -312,7 +312,7 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
       titulo: 'Sua clínica pode ganhar eficiência em diferentes etapas',
       textos: [
         'Os resultados mostram oportunidades tanto na documentação clínica quanto no aproveitamento da agenda. Integrar soluções de inteligência artificial pode ajudar a otimizar diferentes atividades da operação.',
-        'Com a <strong>Amélia Transcrição</strong>, sua equipe pode reduzir o esforço de documentação manual. Já a <strong>Amélia Agendamento</strong> facilita o atendimento de solicitações e o aproveitamento dos horários disponíveis.'
+        'Com a <strong>Amélia</strong>, sua equipe pode reduzir o esforço de documentação manual, além de facilitar o atendimento de solicitações e o aproveitamento dos horários disponíveis.'
       ]
     }
   };
@@ -415,8 +415,8 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
     cta.onclick = function () { track('cta_click', { produto: rec.produto, posicao: 'recomendacao', cenario: r.cenario }); };
 
     var extra = $('extra-cta');
-    extra.href = comUtm(URLS.amelia, 'oportunidade_adicional');
-    extra.onclick = function () { track('cta_click', { produto: 'amelia', posicao: 'oportunidade_adicional', cenario: r.cenario }); };
+    extra.href = comUtm(URLS.planos, 'oportunidade_adicional');
+    extra.onclick = function () { track('cta_click', { produto: 'planos_amplimed', posicao: 'oportunidade_adicional', cenario: r.cenario }); };
   }
 
   // Só aceita dígitos, ponto e vírgula (consultas: só dígitos e ponto). Vale para digitar e colar,
