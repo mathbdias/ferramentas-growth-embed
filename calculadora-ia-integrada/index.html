@@ -36,15 +36,14 @@ body {
 
 /* Calculadora: corpo roxo com painel de campos (esquerda) e visor de resultado (direita) */
 .device {
-  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 10px; align-items: stretch;
-  grid-template-areas: "form display" "extra display";
+  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 10px; align-items: stretch;
+  grid-template-areas: "form display";
   background: var(--roxo); border-radius: 28px; padding: 10px; margin-top: 24px;
   box-shadow: 0 20px 50px rgba(37, 9, 76, .25);
 }
 .panel { border-radius: 20px; padding: 28px; min-width: 0; }
-.panel--input { background: var(--lilas); align-self: start; grid-area: form; }
-.panel--extra { background: var(--lilas); align-self: start; grid-area: extra; }
-.panel--extra[hidden] { display: none; }
+.panel--input { background: var(--lilas); grid-area: form; display: flex; flex-direction: column; justify-content: space-between; }
+
 .panel--display {
   background: var(--roxo-vibrante); color: #fff; border: 1px solid var(--vidro-borda);
   display: flex; flex-direction: column; container-type: inline-size; grid-area: display;
@@ -94,7 +93,6 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
 .display__disclaimer { margin: 6px 0 0; font-size: .78rem; color: var(--lilas); opacity: .85; }
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
 @container (max-width: 330px) { .stats { grid-template-columns: minmax(0, 1fr); } }
-@container (min-width: 760px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .stat { background: var(--vidro); border: 1px solid var(--vidro-borda); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .stat strong { font-size: 1.3rem; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
 .stat span { font-size: .8rem; color: var(--lilas); line-height: 1.35; }
@@ -102,24 +100,40 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
 .device.is-empty .display__value, .device.is-empty .stat strong { color: var(--lilas); opacity: .45; }
 
 /* Recomendação e oportunidade adicional, dentro do visor */
-.recos { margin-top: 18px; display: flex; flex-direction: column; gap: 12px; }
+.recos { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; flex: 1; }
 .recos[hidden] { display: none; }
-.reco { background: var(--vidro); border: 1px solid var(--vidro-borda); border-left: 6px solid var(--magenta); border-radius: 14px; padding: 18px; color: var(--lilas); }
-.reco h3 { color: #fff; margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; }
-.reco p { margin: 0 0 10px; font-size: .9rem; }
-.reco strong { color: #fff; }
-.reco .btn { width: 100%; margin-top: 6px; }
+.reco, .extra { background: var(--vidro); border: 1px solid var(--vidro-borda); border-radius: 14px; padding: 18px; color: var(--lilas); display: flex; flex-direction: column; }
+.reco { border-left: 6px solid var(--magenta); }
+.reco h3, .extra h3 { color: #fff; margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; }
+.reco p, .extra p { margin: 0 0 10px; font-size: .9rem; }
+.reco strong, .extra strong { color: #fff; }
+.reco .btn, .extra .btn { width: 100%; margin-top: auto; }
+.btn--light { background: var(--lilas); color: var(--roxo); }
+.btn--light:hover { box-shadow: 0 4px 14px rgba(241, 237, 255, .3); }
 .panel--display .btn:focus-visible { outline-color: #fff; }
+.extra__tag { color: var(--lilas); border-left: 4px solid var(--magenta); padding-left: 8px; font-weight: 800; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 8px !important; }
+.recos .btn--link { grid-column: 1 / -1; margin: 0 auto; }
 
-/* Oportunidade adicional: painel lilás sob o formulário */
-.panel--extra h3 { color: var(--roxo); margin: 0 0 8px; font-size: 1.2rem; line-height: 1.3; }
-.panel--extra p { margin: 0 0 10px; font-size: .95rem; }
-.panel--extra .btn { width: 100%; margin-top: 6px; }
-.extra__tag { color: var(--roxo); border-left: 4px solid var(--magenta); padding-left: 8px; font-weight: 800; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 8px !important; }
+/* Visor largo: recomendação e oportunidade adicional lado a lado, 4 indicadores em uma linha */
+@container (min-width: 520px) {
+  .recos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (min-width: 560px) {
+  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stat { padding: 10px; }
+  .stat strong { font-size: 1.05rem; }
+  .stat span { font-size: .75rem; }
+}
 
-@media (max-width: 760px) {
-  .device { grid-template-columns: minmax(0, 1fr); grid-template-areas: "form" "display" "extra"; }
+/* Abaixo de 1100 px o visor ficaria muito mais alto que os campos: empilha (formulário, depois visor largo) */
+@media (max-width: 1099px) {
+  .device { grid-template-columns: minmax(0, 1fr); grid-template-areas: "form" "display"; }
   .device.is-empty .panel--display { display: none; }
+}
+@media (min-width: 761px) and (max-width: 1099px) {
+  .panel--input > * { max-width: 560px; }
+}
+@media (max-width: 760px) {
   .panel { padding: 20px; }
   .stat strong { font-size: 1.2rem; }
 }
@@ -193,17 +207,18 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
           <a class="btn btn--primary" id="reco-cta" target="_blank" rel="noopener"></a>
         </div>
 
+        <div class="extra">
+          <p class="extra__tag">Uma oportunidade adicional para sua clínica</p>
+          <h3>Facilite o acesso às informações dos pacientes</h3>
+          <p>Independentemente do principal resultado da calculadora, a consulta ao histórico clínico também pode ser otimizada.</p>
+          <p>Com a <strong>Amélia</strong>, o profissional pode consultar informações do prontuário e recuperar dados do histórico dos pacientes com mais facilidade.</p>
+          <a class="btn btn--light" id="extra-cta" target="_blank" rel="noopener">Veja os planos Amplimed</a>
+        </div>
+
         <button class="btn btn--link" type="button" id="refazer">Refazer cálculo</button>
       </div>
     </section>
 
-    <aside class="panel panel--extra" id="extra" hidden>
-      <p class="extra__tag">Uma oportunidade adicional para sua clínica</p>
-      <h3>Facilite o acesso às informações dos pacientes</h3>
-      <p>Independentemente do principal resultado da calculadora, a consulta ao histórico clínico também pode ser otimizada.</p>
-      <p>Com a <strong>Amélia</strong>, o profissional pode consultar informações do prontuário e recuperar dados do histórico dos pacientes com mais facilidade.</p>
-      <a class="btn btn--secondary" id="extra-cta" target="_blank" rel="noopener">Veja os planos Amplimed</a>
-    </aside>
   </div>
 
 </main>
@@ -387,8 +402,8 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
   };
 
   var $ = function (id) { return document.getElementById(id); };
-  var form = $('form'), results = $('results'), device = $('device'), display = $('display'), extraPanel = $('extra');
-  var MOBILE = window.matchMedia('(max-width: 760px)');
+  var form = $('form'), results = $('results'), device = $('device'), display = $('display');
+  var MOBILE = window.matchMedia('(max-width: 1099px)');
   var iniciou = false;
 
   var moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -436,7 +451,6 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
   function limparVisor() {
     device.classList.add('is-empty');
     results.hidden = true;
-    extraPanel.hidden = true;
     $('hero-text').textContent = 'Preencha os campos ao lado e clique em "Calcular meu potencial" para ver o resultado aqui.';
     ['v-combinado', 'v-faltas', 'v-horas', 'v-consultas', 'v-capacidade'].forEach(function (id) { $(id).textContent = '—'; });
     ['badge', 'hero-label', 'disclaimer', 'nota-opcional'].forEach(function (id) { $(id).hidden = true; });
@@ -533,7 +547,6 @@ input[aria-invalid="true"] { border-color: var(--magenta); }
     var r = CalcIA.calcular(entrada);
     renderizar(r);
     results.hidden = false;
-    extraPanel.hidden = false;
     // Desktop: o visor está ao lado dos campos (rolagem mínima). Celular: o visor vem abaixo do formulário.
     display.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: MOBILE.matches ? 'start' : 'nearest' });
     track('calculate', {
