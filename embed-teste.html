@@ -14,8 +14,9 @@ iframe{width:100%;border:0;height:900px}pre{background:#F1EDFF;padding:12px;bord
 <h2 style="color:#25094C">Eventos recebidos</h2>
 <pre id="log">(nenhum ainda)</pre>
 <script>
-// O parâmetro da URL (ex.: ?v=2) é repassado ao iframe para ignorar versões em cache.
-document.getElementById('calc').src = 'calculadora-ia-integrada/index.html' + location.search;
+// O iframe carrega a versão atual da calculadora (identificador embutido a cada publicação).
+// Um parâmetro na URL desta página (ex.: ?v=2) tem prioridade e é repassado ao iframe.
+document.getElementById('calc').src = 'calculadora-ia-integrada/index.html' + (location.search || '?v=1fee087c');
 window.dataLayer = window.dataLayer || [];
 window.addEventListener('message', function (e) {
   if (!e.data || e.data.source !== 'ferramentas_growth') return;
